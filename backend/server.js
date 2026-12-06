@@ -1,0 +1,210 @@
+import mysql from "mysql2/promise"
+import express from "express"
+import session from "express-session"
+import { exec } from "child_process"
+
+const app = express()
+app.use(express.json())
+
+app.use(session({
+    secret: process.env.SESSION_SECRET || "lab-only-secret",
+    resave: false,
+    saveUninitialized: false
+}))
+
+const PORT = process.env.PORT || 3001
+
+const pool = mysql.createPool({
+    host: process.env.DB_HOST,
+    port: process.env.DB_PORT,    
+    user: process.env.DB_USER || 'bank',
+    password: process.env.DB_PASSWORD || 'bank',
+    database: process.env.DB_NAME || 'bank',
+    connectionLimit: 20,
+    allowPublicKeyRetrieval: true
+})
+
+const sleep = (ms )=> new Promise((r) => setTimeout(r, ms))
+const requireUser = (req, res, next) => req.session.userId? next() : res.status(401).json({error: "Login Required"})
+const requireAdmin = ( req, res, next ) => req.session.adminId? next() : res.status(403).json({error: "Not authorized"})
+
+async function waitForDB () {
+    for( let i = 0; i < 30; i ++){
+        try {
+            await pool.query("SELECT 1");
+            console.log("DB connection established")
+            return
+        } catch (error) {
+            console.log("Waiting for DB...", error.code)
+            await sleep(1000)
+        }
+    }
+    throw new Error("Could not connect to the database after 30 attempts: ")
+}
+
+async function initSchema(){
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS users(
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        username VARCHAR(50) UNIQUE NOT NULL,
+        password VARCHAR(100) NOT NULL
+        ) ENGINE=InnoDB
+        `);
+
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS accounts(
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        owner_ID INT NOT NULL,
+        balance INT NOT NULL,
+        FOREIGN KEY (owner_ID) REFERENCES users(id)
+        ) ENGINE=InnoDB
+         `);
+
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS admins(
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        username VARCHAR(50) UNIQUE NOT NULL,
+        email VARCHAR(100) UNIQUE NOT NULL, 
+        password VARCHAR(150) NOT NULL,
+        failed_attempts INT NOT NULL DEFAULT 0,
+        locked TINYINT NOT NULL DEFAULT 0
+        ) ENGINE=InnoDB
+        `)     
+
+    const [[{ nOfUsers }]] = await pool.query("SELECT COUNT(*) AS nOfUsers FROM users")
+    if (nOfUsers === 0 ) {
+        const seed = [
+            ["alice", "alice@pass2023", 100000],
+            ["abdul", "abd@saver", 1000],
+            ["nameless", "art0f3nd1ng", 2370000],
+        ]
+    
+        for (const [username, password, balance] of seed){
+            const [dbResponse] = await pool.query(
+                "INSERT INTO users (username, password) VALUES (?,?)", [username, password]
+            )
+            await pool.query(
+                "INSERT INTO accounts (owner_ID, balance) VALUES (?, ?)", [dbResponse.insertId, balance]
+            )
+        }
+        console.log("Seeded demo initiated.\nInserted users: Alice, Abdul, Nameless")
+
+    } 
+
+    const [[{ admin }]] = await pool.query("SELECT COUNT(*) AS admin FROM admins")
+    if(admin === 0){
+        await pool.query("INSERT INTO admins (username, email, password) VALUES (?,?,?)", ["admin", "admin@sec-bank.se", "admin123"])
+        console.log("Seeded admin initialized")
+    }
+}
+
+app.get("/api/health", (req, res) => {
+    res.json({status: "ok"})
+})
+
+//see users (experimental)
+app.get('/api/users', requireAdmin, async (req, res) => {
+    const [users] = await pool.query('SELECT * FROM users')
+    return res.status(200).json(users)
+})
+
+//create user and account
+app.post('/api/accounts', async (req, res) => {
+    const {username, password} = req.body
+    if(!username || !password){
+        return res.status(400).json({error: "Username and Password required for account creation"})
+    }
+    const [exists] = await pool.query("SELECT id FROM users WHERE username = ?", [username])
+
+    if(exists.length > 0) {
+        return res.status(409).json("Username exists")
+    }
+
+    const [newUser] = await pool.query(`INSERT INTO users(username, password) VALUES (?,?)`, [username, password])
+    const [newAccount] = await pool.query(`INSERT INTO accounts(owner_ID, balance) VALUES (?, 0)`, [newUser.insertId])
+
+    return res.status(201).json({userID: newUser.insertId, accountID: newAccount.insertId, balance: 0})
+})
+
+//login with username endpoint
+app.post('/api/user/login', async (req, res) => {
+    const {username, password} = req.body
+    if(!username || !password){
+        return res.status(400).json({error: "Username and Password are required to login"})
+    }
+
+    const [rows ] = await pool.query(
+        'SELECT u.id AS userId, a.id AS accountId FROM users u ' + 
+        'JOIN accounts a ON a.owner_id = u.id ' + 
+        'WHERE u.username = ? AND u.password = ?',
+        [username, password]
+    )
+
+    if (rows.length === 0 ){
+        return res.status(401).json({error: "Bad credentials"})
+    }
+
+    req.session.accountId = rows[0].accountId
+    req.session.userId = rows[0].userId
+    res.json({ userId: rows[0].userId, accountId: rows[0].accountId})
+})
+
+//balance check
+app.get('/api/user/balance', requireUser, async (req, res) => {
+    const rows = await pool.query(
+        "SELECT balance FROM accounts WHERE id = ?", [req.session.accountId]
+    )
+    res.json({balance: rows[0].balance})
+})
+
+//server admin ping
+app.post("/api/admin/ping", requireAdmin, (req, res)=> {
+    const {target} = req.body
+    if(!target){
+        return res.status(400).json({error: "No target provided"})
+    }
+
+    const cmd = `ping ${target}`;
+    exec(cmd, (err, stdout, stderr) => {
+        if(err && !stdout){
+            return res.status(200).json({error: stderr || err.message})
+        }
+        res.json({output: stdout.replaceAll('\r', '')})
+    })
+})
+
+//admin login
+app.post("/api/admin/login", async (req, res) => {
+    const { identifier, password } = req.body
+    if(!identifier || !password){
+        return res.status(401).json({error: "Username/email and Password required"})
+    }
+
+    const query = `
+        SELECT id, locked FROM admins
+        WHERE (username = ? OR email = ?) AND password = '${password}'
+    `
+    const [rows] = await pool.query(query, [identifier, identifier])
+
+    if (rows.length == 0) {
+        return res.status(401).json({error: "Bad credentials"})
+    }
+    
+    const admin = rows[0]
+    if(admin.locked){
+        return res.status(423).json({error: "Account locked"})
+    }
+
+    req.session.adminId = admin.id
+    res.json({"OK": true})
+})
+
+async function start_backend (){
+    await waitForDB()
+    await initSchema()
+    app.listen(PORT, () => {
+        console.log("Server listening on port 3001")
+    })
+}
+
+await start_backend()
