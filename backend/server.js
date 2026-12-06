@@ -157,6 +157,17 @@ app.get('/api/user/balance', requireUser, async (req, res) => {
     res.json({balance: rows[0].balance})
 })
 
+//logout
+app.post('/api/logout', (req, res) => {
+    req.session.destroy((err) => {
+        if (err) {
+            return res.status(500).json({ error: "Could not log out" })
+        }
+        res.clearCookie('connect.sid') // default express-session cookie name
+        res.json({ ok: true })
+    })
+})
+
 //server admin ping
 app.post("/api/admin/ping", requireAdmin, (req, res)=> {
     const {target} = req.body
