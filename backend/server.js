@@ -141,7 +141,7 @@ app.post('/api/user/login', async (req, res) => {
     )
 
     if (rows.length === 0 ){
-        return res.status(401).json({error: "Bad credentials"})
+        return res.status(401).json({error: "Invalid credentials"})
     }
 
     req.session.accountId = rows[0].accountId
@@ -151,7 +151,7 @@ app.post('/api/user/login', async (req, res) => {
 
 //balance check
 app.get('/api/user/balance', requireUser, async (req, res) => {
-    const rows = await pool.query(
+    const [rows] = await pool.query(
         "SELECT balance FROM accounts WHERE id = ?", [req.session.accountId]
     )
     res.json({balance: rows[0].balance})
@@ -191,21 +191,25 @@ app.post("/api/admin/login", async (req, res) => {
         return res.status(401).json({error: "Username/email and Password required"})
     }
 
-    const query = `
-        SELECT id, locked FROM admins
-        WHERE (username = ? OR email = ?) AND password = '${password}'
-    `
-    const [rows] = await pool.query(query, [identifier, identifier])
+    const [found]  = await pool.query(`
+        SELECT id, locked FROM admins WHERE username = ? OR email = ?`,
+         [identifier, identifier])
 
-    if (rows.length == 0) {
-        return res.status(401).json({error: "Bad credentials"})
+    if (found.length === 0 ){
+        return res.status(401).json({error: "Invalid Credentials"})
     }
-    
-    const admin = rows[0]
+
+    const admin = found[0]
     if(admin.locked){
         return res.status(423).json({error: "Account locked"})
     }
 
+    const [rows] = await pool.query(`
+        SELECT id FROM admins WHERE id= ${admin.id} AND password = '${password}'
+        `)
+    if (rows.length === 0) {
+        return res.status(401).json({error: "Invalid Credentials"})
+    }
     req.session.adminId = admin.id
     res.json({"OK": true})
 })
