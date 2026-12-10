@@ -9,7 +9,6 @@ export default function Home() {
         <Link to="/login" className="border rounded px-4 py-2 hover:bg-gray-100 text-center">Login</Link>
         <Link to="/signup" className="border rounded px-4 py-2 hover:bg-gray-100 text-center">Create account</Link>
         <Link to="/team" className="border rounded px-4 py-2 hover:bg-gray-100 text-center">Team</Link>
-        <Link to="/admin" className="border rounded px-4 py-2 hover:bg-gray-100 text-center">Admin</Link>
       </nav>
     </div>
   );
