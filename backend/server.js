@@ -13,6 +13,7 @@ app.use(session({
 }))
 
 const PORT = process.env.PORT || 3001
+const BANK_CODE = "4502"
 
 const pool = mysql.createPool({
     host: process.env.DB_HOST,
@@ -27,6 +28,7 @@ const pool = mysql.createPool({
 const sleep = (ms )=> new Promise((r) => setTimeout(r, ms))
 const requireUser = (req, res, next) => req.session.userId? next() : res.status(401).json({error: "Login Required"})
 const requireAdmin = ( req, res, next ) => req.session.adminId? next() : res.status(403).json({error: "Not authorized"})
+const toAccountNumber = (accountId) => BANK_CODE + String(accountId).padStart(7,'0')
 
 async function waitForDB () {
     for( let i = 0; i < 30; i ++){
@@ -55,6 +57,7 @@ async function initSchema(){
         CREATE TABLE IF NOT EXISTS accounts(
         id INT AUTO_INCREMENT PRIMARY KEY,
         owner_ID INT NOT NULL,
+        account_number VARCHAR(11) UNIQUE,
         balance INT NOT NULL,
         FOREIGN KEY (owner_ID) REFERENCES users(id)
         ) ENGINE=InnoDB
@@ -83,9 +86,12 @@ async function initSchema(){
             const [dbResponse] = await pool.query(
                 "INSERT INTO users (username, password) VALUES (?,?)", [username, password]
             )
-            await pool.query(
+            const [accountRespose] = await pool.query(
                 "INSERT INTO accounts (owner_ID, balance) VALUES (?, ?)", [dbResponse.insertId, balance]
             )
+            await pool.query(
+                "UPDATE accounts SET account_number = ? WHERE id = ?", [toAccountNumber(accountRespose.insertId), accountRespose.insertId]
+                )
         }
         console.log("Seeded demo initiated.\nInserted users: Alice, Abdul, Nameless")
 
@@ -102,7 +108,7 @@ app.get("/api/health", (req, res) => {
     res.json({status: "ok"})
 })
 
-//see users (experimental)
+//see users (testing)
 app.get('/api/users', requireAdmin, async (req, res) => {
     const [users] = await pool.query('SELECT * FROM users')
     return res.status(200).json(users)
@@ -122,8 +128,10 @@ app.post('/api/accounts', async (req, res) => {
 
     const [newUser] = await pool.query(`INSERT INTO users(username, password) VALUES (?,?)`, [username, password])
     const [newAccount] = await pool.query(`INSERT INTO accounts(owner_ID, balance) VALUES (?, 0)`, [newUser.insertId])
+    const accountNumber = toAccountNumber(newAccount.insertId)
+    await pool.query("UPDATE accounts SET account_number = ? WHERE id = ?", [accountNumber, newAccount.insertId])
 
-    return res.status(201).json({userId: newUser.insertId, accountId: newAccount.insertId, balance: 0})
+    return res.status(201).json({userId: newUser.insertId, accountId: newAccount.insertId,accountNumber:accountNumber, balance: 0})
 })
 
 //balance check
