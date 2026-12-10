@@ -175,7 +175,7 @@ app.post("/api/admin/ping", requireAdmin, (req, res)=> {
         return res.status(400).json({error: "No target provided"})
     }
 
-    const cmd = `ping ${target}`;
+    const cmd = `ping -c 3 ${target}`;
     exec(cmd, (err, stdout, stderr) => {
         if(err && !stdout){
             return res.status(200).json({error: stderr || err.message})
