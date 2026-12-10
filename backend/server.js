@@ -123,30 +123,7 @@ app.post('/api/accounts', async (req, res) => {
     const [newUser] = await pool.query(`INSERT INTO users(username, password) VALUES (?,?)`, [username, password])
     const [newAccount] = await pool.query(`INSERT INTO accounts(owner_ID, balance) VALUES (?, 0)`, [newUser.insertId])
 
-    return res.status(201).json({userID: newUser.insertId, accountID: newAccount.insertId, balance: 0})
-})
-
-//login with username endpoint
-app.post('/api/user/login', async (req, res) => {
-    const {username, password} = req.body
-    if(!username || !password){
-        return res.status(400).json({error: "Username and Password are required to login"})
-    }
-
-    const [rows ] = await pool.query(
-        'SELECT u.id AS userId, a.id AS accountId FROM users u ' + 
-        'JOIN accounts a ON a.owner_id = u.id ' + 
-        'WHERE u.username = ? AND u.password = ?',
-        [username, password]
-    )
-
-    if (rows.length === 0 ){
-        return res.status(401).json({error: "Invalid credentials"})
-    }
-
-    req.session.accountId = rows[0].accountId
-    req.session.userId = rows[0].userId
-    res.json({ userId: rows[0].userId, accountId: rows[0].accountId})
+    return res.status(201).json({userId: newUser.insertId, accountId: newAccount.insertId, balance: 0})
 })
 
 //balance check
@@ -184,22 +161,42 @@ app.post("/api/admin/ping", requireAdmin, (req, res)=> {
     })
 })
 
-//admin login
-app.post("/api/admin/login", async (req, res) => {
+// login
+app.post("/api/login", async (req, res) => {
     const { identifier, password } = req.body
     if(!identifier || !password){
         return res.status(401).json({error: "Username/email and Password required"})
     }
 
-    const [found]  = await pool.query(`
+    const [foundUser ] = await pool.query(
+        'SELECT u.id AS userId, a.id AS accountId FROM users u ' + 
+        'JOIN accounts a ON a.owner_id = u.id ' + 
+        'WHERE u.username = ?',
+        [identifier]
+    )
+
+    if (foundUser.length > 0 ){
+        const user = foundUser[0]
+        const [rows] = await pool.query(`
+            SELECT u.id FROM users u WHERE u.id = ${user.userId} AND u.password = '${password}'
+            `)
+        if(rows.length === 0) return res.status(401).json({error: "Invalid Credentials"})
+        
+        req.session.accountId = user.accountId
+        req.session.userId = user.userId
+        return res.json({role: "user", userId: user.userId, accountId: user.accountId})
+    }
+
+
+    const [foundAdmin]  = await pool.query(`
         SELECT id, locked FROM admins WHERE username = ? OR email = ?`,
          [identifier, identifier])
 
-    if (found.length === 0 ){
+    if (foundAdmin.length === 0 ){
         return res.status(401).json({error: "Invalid Credentials"})
     }
 
-    const admin = found[0]
+    const admin = foundAdmin[0]
     if(admin.locked){
         return res.status(423).json({error: "Account locked"})
     }
@@ -211,7 +208,7 @@ app.post("/api/admin/login", async (req, res) => {
         return res.status(401).json({error: "Invalid Credentials"})
     }
     req.session.adminId = admin.id
-    res.json({"OK": true})
+    res.json({role: "admin"})
 })
 
 async function start_backend (){
