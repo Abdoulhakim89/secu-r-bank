@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 export default function Signup() {
-  const [form, setForm] = useState({ username: '', password: '' });
+  const [form, setForm] = useState({ username: '', fullName: '', dateOfBirth: '', nationalId: '', password: '' });
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
 
@@ -26,6 +26,16 @@ export default function Signup() {
         <input placeholder="username" value={form.username}
           onChange={(e) => setForm({ ...form, username: e.target.value })}
           className="border rounded px-3 py-2" />
+          <input placeholder="full name" value={form.fullName}
+            onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+            className="border rounded px-3 py-2" />
+          <input type="date" value={form.dateOfBirth}
+            onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
+            className="border rounded px-3 py-2" />
+          <input placeholder="national ID (16 digits)" value={form.nationalId}
+            onChange={(e) => setForm({ ...form, nationalId: e.target.value })}
+            maxLength={16}
+            className="border rounded px-3 py-2" />
         <input placeholder="password" type="password" value={form.password}
           onChange={(e) => setForm({ ...form, password: e.target.value })}
           className="border rounded px-3 py-2" />
