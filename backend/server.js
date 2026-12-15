@@ -49,6 +49,9 @@ async function initSchema(){
         CREATE TABLE IF NOT EXISTS users(
         id INT AUTO_INCREMENT PRIMARY KEY,
         username VARCHAR(50) UNIQUE NOT NULL,
+        full_name VARCHAR( 100) NOT NULL,
+        date_of_birth DATE NOT NULL,
+        national_id VARCHAR(16) UNIQUE NOT NULL,
         password VARCHAR(100) NOT NULL
         ) ENGINE=InnoDB
         `);
@@ -72,19 +75,33 @@ async function initSchema(){
         failed_attempts INT NOT NULL DEFAULT 0,
         locked TINYINT NOT NULL DEFAULT 0
         ) ENGINE=InnoDB
-        `)     
+        `)    
+    
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS transactions(
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        from_account INT NOT NULL,
+        to_account INT NOT NULL,
+        amount INT NOT NULL,
+        note VARCHAR(200),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (from_account) REFERENCES accounts(id),
+        FOREIGN KEY (to_account) REFERENCES accounts(id)
+        ) ENGINE=InnoDB
+        `)
 
     const [[{ nOfUsers }]] = await pool.query("SELECT COUNT(*) AS nOfUsers FROM users")
     if (nOfUsers === 0 ) {
         const seed = [
-            ["alice", "alice@pass2023", 100000],
-            ["abdul", "abd@saver", 1000],
-            ["nameless", "art0f3nd1ng", 2370000],
+            ["alice", "Alice Uwimana", "1990-04-12", "1199080012345678", "alice@pass2023", 100000],
+            ["abdul", "Abdul Hakizimana", "1996-11-03", "1199680098765432", "abd@saver", 1000],
+            ["nameless", "Nameless Nkurunziza", "1988-07-21", "1198880011223344", "art0f3nd1ng", 2370000],
         ]
-    
-        for (const [username, password, balance] of seed){
+
+        for (const [username, fullName, dob, nationalId, password, balance] of seed){
             const [dbResponse] = await pool.query(
-                "INSERT INTO users (username, password) VALUES (?,?)", [username, password]
+                "INSERT INTO users (username, full_name, date_of_birth, national_id, password) VALUES (?,?,?,?,?)",
+                [username, fullName, dob, nationalId, password]
             )
             const [accountRespose] = await pool.query(
                 "INSERT INTO accounts (owner_ID, balance) VALUES (?, ?)", [dbResponse.insertId, balance]
@@ -116,22 +133,28 @@ app.get('/api/users', requireAdmin, async (req, res) => {
 
 //create user and account
 app.post('/api/accounts', async (req, res) => {
-    const {username, password} = req.body
-    if(!username || !password){
-        return res.status(400).json({error: "Username and Password required for account creation"})
+    const { username, fullName, dateOfBirth, nationalId, password } = req.body
+    if (!username || !fullName || !dateOfBirth || !nationalId || !password) {
+        return res.status(400).json({ error: "Username, full name, date of birth, national ID, and password required" })
     }
-    const [exists] = await pool.query("SELECT id FROM users WHERE username = ?", [username])
-
-    if(exists.length > 0) {
-        return res.status(409).json("Username exists")
+    if (!/^\d{16}$/.test(nationalId)) {
+        return res.status(400).json({ error: "National ID must be 16 digits" })
     }
 
-    const [newUser] = await pool.query(`INSERT INTO users(username, password) VALUES (?,?)`, [username, password])
+    const [exists] = await pool.query("SELECT id FROM users WHERE username = ? OR national_id = ?", [username, nationalId])
+    if (exists.length > 0) {
+        return res.status(409).json({ error: "Username or national ID already registered" })
+    }
+
+    const [newUser] = await pool.query(
+        `INSERT INTO users(username, full_name, date_of_birth, national_id, password) VALUES (?,?,?,?,?)`,
+        [username, fullName, dateOfBirth, nationalId, password]
+    )
     const [newAccount] = await pool.query(`INSERT INTO accounts(owner_ID, balance) VALUES (?, 0)`, [newUser.insertId])
     const accountNumber = toAccountNumber(newAccount.insertId)
     await pool.query("UPDATE accounts SET account_number = ? WHERE id = ?", [accountNumber, newAccount.insertId])
 
-    return res.status(201).json({userId: newUser.insertId, accountId: newAccount.insertId,accountNumber:accountNumber, balance: 0})
+    return res.status(201).json({ userId: newUser.insertId, accountId: newAccount.insertId, accountNumber, balance: 0 })
 })
 
 //balance check
