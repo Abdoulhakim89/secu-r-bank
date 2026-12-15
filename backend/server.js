@@ -159,9 +159,12 @@ app.post('/api/accounts', async (req, res) => {
 
 //balance check
 app.get('/api/user/balance', requireUser, async (req, res) => {
-    const [rows] = await pool.query(
-        "SELECT balance FROM accounts WHERE id = ?", [req.session.accountId]
-    )
+    const [rows] = await pool.query(`
+        SELECT a.balance a.account_number AS accountNumber, u.username
+        FROM accounts a
+        JOIN users u ON u.id = a.owner_ID
+        WHERE a.id = ?
+        `, [req.session.accountId])
     res.json({balance: rows[0].balance})
 })
 
@@ -242,6 +245,64 @@ app.post("/api/login", async (req, res) => {
     res.json({role: "admin"})
 })
 
+//transactions endpoint
+app.get('/api/transactions', requireUser, async (req, res) => {
+    const accountId = req.session.accountId
+    const [rows] = await pool.query(
+        `SELECT t.id, t.amount, t.note, t.created_at,
+                fa.account_number AS from_account_number,
+                ta.account_number AS to_account_number,
+                CASE WHEN t.from_account = ? THEN 'sent' ELSE 'received' END AS direction
+         FROM transactions t
+         JOIN accounts fa ON fa.id = t.from_account
+         JOIN accounts ta ON ta.id = t.to_account
+         WHERE t.from_account = ? OR t.to_account = ?
+         ORDER BY t.created_at DESC
+         LIMIT 10`,
+        [accountId, accountId, accountId]
+    )
+    res.json({ transactions: rows })
+})
+
+//transfer endpoint
+app.post('/api/transfer', requireUser, async (req, res) => {
+    const { toAccountNumber, amount, note } = req.body
+    const amt = Number(amount)
+
+    if (!toAccountNumber || !Number.isInteger(amt) || amt <= 0) {
+        return res.status(400).json({ error: "Valid recipient account number and amount required" })
+    }
+
+    const fromId = req.session.accountId
+
+    const [toRows] = await pool.query(
+        "SELECT id FROM accounts WHERE account_number = ?", [toAccountNumber]
+    )
+    if (toRows.length === 0) {
+        return res.status(404).json({ error: "Recipient account not found" })
+    }
+    const toId = toRows[0].id
+
+    if (toId === fromId) {
+        return res.status(400).json({ error: "Cannot transfer to your own account" })
+    }
+
+    const [fromRows] = await pool.query(
+        "SELECT balance FROM accounts WHERE id = ?", [fromId]
+    )
+    if (fromRows[0].balance < amt) {
+        return res.status(400).json({ error: "Insufficient funds" })
+    }
+
+    await pool.query("UPDATE accounts SET balance = balance - ? WHERE id = ?", [amt, fromId])
+    await pool.query("UPDATE accounts SET balance = balance + ? WHERE id = ?", [amt, toId])
+    await pool.query(
+        "INSERT INTO transactions (from_account, to_account, amount, note) VALUES (?, ?, ?, ?)",
+        [fromId, toId, amt, note || null]
+    )
+
+    res.json({ ok: true })
+})
 async function start_backend (){
     await waitForDB()
     await initSchema()
