@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
 
-function initialsFrom(username) {
-  if (!username) return '?';
-  return username.slice(0, 2).toUpperCase();
+function initialsFrom(fullName) {
+  if (!fullName) return '?';
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
 export default function Dashboard() {
@@ -18,7 +20,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/api/balance').then((r) => r.json()),
+      fetch('/api/user/balance').then((r) => r.json()),
       fetch('/api/transactions').then((r) => r.json()),
     ])
       .then(([balanceData, txData]) => {
@@ -52,10 +54,10 @@ export default function Dashboard() {
         <section className="bg-white rounded-xl border border-slate-200 p-6">
           <div className="flex items-center gap-4 mb-6">
             <div className="w-14 h-14 rounded-full bg-slate-900 text-white flex items-center justify-center font-semibold text-lg">
-              {initialsFrom(account?.username)}
+              {initialsFrom(account?.fullName)}
             </div>
             <div>
-              <p className="font-semibold text-slate-900">{account?.username || '...'}</p>
+              <p className="font-semibold text-slate-900">{account?.fullName || '...'}</p>
               <p className="text-sm text-slate-500">{account?.accountNumber || ''}</p>
             </div>
           </div>
