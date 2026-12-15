@@ -99,7 +99,7 @@ export default function AdminPanel() {
     <div className="min-h-screen bg-gradient-to-br from-brand-mint/30 to-brand-sky/30 font-sans">
       <header className="bg-white border-b border-brand-ink/10 relative">
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-          <span className="font-extrabold text-brand-ink">Secura Bank — Admin</span>
+          <span className="font-extrabold text-brand-ink">TS Bank — Admin</span>
           <div className="flex items-center gap-4">
             <button onClick={(e) => { e.stopPropagation(); setShowNotifications((v) => !v); }} className="relative text-brand-gray hover:text-brand-ink">
               <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6">

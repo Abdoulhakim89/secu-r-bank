@@ -5,7 +5,7 @@ export default function Home() {
     <div className="font-sans text-slate-800">
       <header className="border-b border-brand-ink/10">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <span className="text-lg font-extrabold tracking-tight text-brand-ink">Secura Bank</span>
+          <span className="text-lg font-semibold tracking-tight text-brand-ink">TS Bank</span>
           <nav className="flex items-center gap-6 text-sm font-medium">
             <Link to="/team" className="text-brand-gray hover:text-brand-ink">Team</Link>
             <Link to="/login" className="text-brand-gray hover:text-brand-ink">Login</Link>
@@ -19,7 +19,7 @@ export default function Home() {
       <section className="bg-gradient-to-br from-brand-mint to-brand-sky">
         <div className="max-w-6xl mx-auto px-6 py-24">
           <p className="text-sm font-bold uppercase tracking-wide text-brand-green-dark mb-3 animate-fade-up">
-            Secura Bank
+            TS Bank
           </p>
           <h1
             className="text-5xl font-semibold text-brand-ink max-w-2xl mb-4 animate-fade-up"
@@ -31,7 +31,7 @@ export default function Home() {
             className="text-lg text-slate-700 max-w-xl mb-8 animate-fade-up"
             style={{ animationDelay: '0.2s' }}
           >
-            Secura Bank offers simple, reliable accounts for everyday life — open an
+            TS Bank offers simple, reliable accounts for everyday life — open an
             account in minutes and manage your money with confidence.
           </p>
           <div className="flex gap-3 animate-fade-up" style={{ animationDelay: '0.3s' }}>
@@ -56,7 +56,7 @@ export default function Home() {
           <div>
             <h2 className="text-2xl font-bold text-brand-ink mb-4">Who we are</h2>
             <p className="text-slate-600 mb-4">
-              Secura Bank was founded to make everyday banking straightforward —
+              TS Bank was founded to make everyday banking straightforward —
               clear accounts, fast transfers, and a team that actually answers
               the phone.
             </p>
@@ -80,7 +80,7 @@ export default function Home() {
           {[
             { title: 'Everyday accounts', desc: 'No-fee checking accounts with instant transfers between members.' },
             { title: 'Savings', desc: 'Set money aside and track your balance anytime, anywhere.' },
-            { title: 'Transfers', desc: 'Send funds to any Secura Bank account using just their account number.' },
+            { title: 'Transfers', desc: 'Send funds to any TS Bank account using just their account number.' },
           ].map((s) => (
             <div
               key={s.title}
@@ -99,7 +99,7 @@ export default function Home() {
       <footer className="bg-brand-ink text-slate-300 py-12">
         <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between gap-6">
           <div>
-            <p className="text-white font-semibold mb-1">Secura Bank</p>
+            <p className="text-white font-semibold mb-1">TS Bank</p>
             <p className="text-sm">Please contact us for any inquiries.</p>
           </div>
           <div className="text-sm">
@@ -108,7 +108,7 @@ export default function Home() {
           </div>
         </div>
         <div className="max-w-6xl mx-auto px-6 mt-8 pt-6 border-t border-slate-700 text-xs text-slate-500">
-          © 2026 Secura Bank. A fictional institution for demonstration purposes only.
+          © 2026 TS Bank. A fictional institution for demonstration purposes only.
         </div>
       </footer>
     </div>

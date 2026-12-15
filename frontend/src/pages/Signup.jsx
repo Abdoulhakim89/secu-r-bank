@@ -24,9 +24,9 @@ export default function Signup() {
   return (
     <div className="min-h-screen flex items-center justify-center font-sans bg-gradient-to-br from-brand-mint/40 to-brand-sky/40 p-8">
       <div className="w-full max-w-sm bg-white rounded-2xl p-8 shadow-sm">
-        <span className="text-lg font-extrabold text-brand-ink block mb-6">Secura Bank</span>
+        <span className="text-lg font-extrabold text-brand-ink block mb-6">TS Bank</span>
         <h1 className="text-2xl font-bold text-brand-ink mb-1">Create account</h1>
-        <p className="text-slate-500 text-sm mb-6">Open a new Secura Bank account.</p>
+        <p className="text-slate-500 text-sm mb-6">Open a new TS Bank account.</p>
 
         <form onSubmit={submit} className="flex flex-col gap-3">
           <input placeholder="username" value={form.username}

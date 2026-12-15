@@ -34,24 +34,24 @@ export default function Login() {
   <div className="min-h-screen flex font-sans">
     <div className="hidden md:flex md:w-1/2 bg-gradient-to-br from-brand-ink via-slate-900 to-black text-white flex-col justify-between p-12 relative overflow-hidden animate-slide-in-left">
       <div className="relative">
-        <span className="text-xl font-semibold">Secura Bank.</span>
+        <span className="text-xl font-semibold">TS Bank.</span>
       </div>
       <div className="relative max-w-sm">
-        <h1 className="text-3xl font-semibold mb-4">Welcome to Secura Bank.</h1>
+        <h1 className="text-3xl font-semibold mb-4">Welcome to TS Bank.</h1>
         <p className="text-slate-300">
           Manage your accounts, send transfers, and keep track of your
           balance — all in one place.
         </p>
       </div>
       <div className="relative text-xs text-slate-500">
-        © 2026 Secura Bank. All rights reserved.
+        © 2026 TS Bank. All rights reserved.
       </div>
     </div>
 
       <div className="flex-1 flex items-center justify-center p-8 bg-gradient-to-br from-brand-mint/40 to-brand-sky/40">
         <div className="w-full max-w-sm bg-white rounded-2xl p-8 shadow-sm">
           <div className="mb-10">
-            <span className="text-lg font-bold text-brand-ink">Secura Bank</span>
+            <span className="text-lg font-bold text-brand-ink">TS Bank</span>
           </div>
 
           <h2 className="text-2xl font-semibold text-brand-ink mb-1">Welcome back</h2>

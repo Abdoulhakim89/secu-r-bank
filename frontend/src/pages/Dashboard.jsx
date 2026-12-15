@@ -40,7 +40,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-gradient-to-br from-brand-mint/30 to-brand-sky/30 font-sans">
       <header className="bg-white border-b border-brand-ink/10">
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-          <span className="font-extrabold text-brand-ink">Secura Bank</span>
+          <span className="font-extrabold text-brand-ink">TS Bank</span>
           <button onClick={logout} className="text-sm text-brand-gray hover:text-brand-ink">
             Log out
           </button>

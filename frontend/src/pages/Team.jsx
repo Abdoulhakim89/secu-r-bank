@@ -17,7 +17,7 @@ export default function Team() {
     <div className="font-sans text-slate-800">
       <header className="border-b border-brand-ink/10">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link to="/" className="text-lg font-extrabold tracking-tight text-brand-ink">Secura Bank</Link>
+          <Link to="/" className="text-lg font-extrabold tracking-tight text-brand-ink">TS Bank</Link>
           <nav className="flex items-center gap-6 text-sm font-medium">
             <Link to="/login" className="text-brand-gray hover:text-brand-ink">Login</Link>
             <Link to="/signup" className="bg-brand-ink text-white rounded-lg px-4 py-2 hover:bg-slate-800">
@@ -31,7 +31,7 @@ export default function Team() {
         <div className="max-w-6xl mx-auto px-6 py-16">
           <h1 className="text-3xl font-extrabold text-brand-ink mb-2">Our team</h1>
           <p className="text-slate-700 max-w-xl mb-12">
-            The people behind Secura Bank — product, operations, and the engineers
+            The people behind TS Bank — product, operations, and the engineers
             who keep everything running.
           </p>
 
@@ -57,7 +57,7 @@ export default function Team() {
 
       <footer className="bg-brand-ink text-slate-300 py-10">
         <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between gap-4 text-sm">
-          <span>© 2026 Secura Bank. A fictional institution for demonstration purposes only.</span>
+          <span>© 2026 TS Bank. A fictional institution for demonstration purposes only.</span>
           <span>Questions about our systems? Reach IT at <span className="text-white">it-support@tsbank.se</span></span>
         </div>
       </footer>

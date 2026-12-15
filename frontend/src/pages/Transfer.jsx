@@ -39,7 +39,7 @@ export default function Transfer() {
     <div className="min-h-screen bg-gradient-to-br from-brand-mint/30 to-brand-sky/30 font-sans">
       <header className="bg-white border-b border-brand-ink/10">
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-          <span className="font-extrabold text-brand-ink">Secura Bank</span>
+          <span className="font-extrabold text-brand-ink">TS Bank</span>
           <button onClick={() => navigate('/dashboard')} className="text-sm text-brand-gray hover:text-brand-ink">
             Back to dashboard
           </button>
@@ -49,7 +49,7 @@ export default function Transfer() {
       <main className="max-w-md mx-auto px-6 py-10">
         <div className="bg-white rounded-xl border border-brand-ink/10 p-6">
           <h1 className="text-2xl font-bold text-brand-ink mb-1">Send money</h1>
-          <p className="text-slate-500 text-sm mb-6">Transfer to another Secura Bank account.</p>
+          <p className="text-slate-500 text-sm mb-6">Transfer to another TS Bank account.</p>
 
           <form onSubmit={submit} className="flex flex-col gap-4">
             <div>
