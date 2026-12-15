@@ -90,7 +90,7 @@ export default function AdminPanel() {
   async function logout() {
     await fetch('/api/logout', { method: 'POST' });
     clear();
-    navigate('/');
+    navigate('/login');
   }
 
   const selectedServer = servers.find((s) => s.id === selectedServerId);

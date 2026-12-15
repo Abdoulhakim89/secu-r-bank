@@ -33,7 +33,7 @@ export default function Dashboard() {
   async function logout() {
     await fetch('/api/logout', { method: 'POST' });
     clear();
-    navigate('/');
+    navigate('/login');
   }
 
   return (

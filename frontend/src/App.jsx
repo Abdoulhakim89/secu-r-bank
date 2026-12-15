@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Dashboard from './pages/Dashboard';
 import Team from './pages/Team';
+import Transfer from './pages/Transfer';
 import AdminPanel from './pages/AdminPanel';
 
 function RequireAdmin({ children }) {
@@ -33,6 +34,7 @@ export default function App() {
     <Route path='/signup' element={<Signup/>} />
     <Route path='/dashboard' element={<Dashboard/>} />
     <Route path='/team' element={<Team/>} />
+    <Route path='/transfer' element={<Transfer/>} />
     <Route path='/admin/panel' element={<RequireAdmin><AdminPanel/></RequireAdmin>} />
   
   </Routes>
