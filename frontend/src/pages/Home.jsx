@@ -18,21 +18,33 @@ export default function Home() {
 
       <section className="bg-gradient-to-br from-brand-mint to-brand-sky">
         <div className="max-w-6xl mx-auto px-6 py-24">
-          <p className="text-sm font-bold uppercase tracking-wide text-brand-green-dark mb-3">
+          <p className="text-sm font-bold uppercase tracking-wide text-brand-green-dark mb-3 animate-fade-up">
             Secura Bank
           </p>
-          <h1 className="text-5xl font-extrabold text-brand-ink max-w-2xl mb-4">
+          <h1
+            className="text-5xl font-semibold text-brand-ink max-w-2xl mb-4 animate-fade-up"
+            style={{ animationDelay: '0.1s' }}
+          >
             Banking built on trust, wherever you are.
           </h1>
-          <p className="text-lg text-slate-700 max-w-xl mb-8">
+          <p
+            className="text-lg text-slate-700 max-w-xl mb-8 animate-fade-up"
+            style={{ animationDelay: '0.2s' }}
+          >
             Secura Bank offers simple, reliable accounts for everyday life — open an
             account in minutes and manage your money with confidence.
           </p>
-          <div className="flex gap-3">
-            <Link to="/signup" className="bg-brand-ink text-white font-semibold rounded-lg px-6 py-3 hover:bg-slate-800">
+          <div className="flex gap-3 animate-fade-up" style={{ animationDelay: '0.3s' }}>
+            <Link
+              to="/signup"
+              className="bg-brand-ink text-white font-semibold rounded-lg px-6 py-3 hover:bg-slate-800 hover:-translate-y-0.5 transition-all duration-200"
+            >
               Open an account
             </Link>
-            <Link to="/login" className="border border-brand-ink/20 text-brand-ink font-semibold rounded-lg px-6 py-3 hover:bg-white/50">
+            <Link
+              to="/login"
+              className="border border-brand-ink/20 text-brand-ink font-semibold rounded-lg px-6 py-3 hover:bg-white/50 hover:-translate-y-0.5 transition-all duration-200"
+            >
               Log in
             </Link>
           </div>
@@ -70,7 +82,10 @@ export default function Home() {
             { title: 'Savings', desc: 'Set money aside and track your balance anytime, anywhere.' },
             { title: 'Transfers', desc: 'Send funds to any Secura Bank account using just their account number.' },
           ].map((s) => (
-            <div key={s.title} className="flex items-start gap-2">
+            <div
+              key={s.title}
+              className="flex items-start gap-2 p-2 rounded-lg hover:-translate-y-1 transition-transform duration-200"
+            >
               <span className="text-brand-green-dark font-bold text-lg leading-none mt-0.5">›</span>
               <div>
                 <h3 className="font-semibold text-brand-ink mb-1">{s.title}</h3>
