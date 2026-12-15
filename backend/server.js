@@ -82,11 +82,11 @@ async function initSchema(){
         id INT AUTO_INCREMENT PRIMARY KEY,
         from_account INT NOT NULL,
         to_account INT,
-        to_account_number VARCHAR(11)
+        to_account_number VARCHAR(11),
         amount INT NOT NULL,
         note VARCHAR(200),
         status ENUM('success','fail') NOT NULL DEFAULT 'success',
-        fail_reason VARCHAR(100)
+        fail_reason VARCHAR(100),
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (from_account) REFERENCES accounts(id),
         FOREIGN KEY (to_account) REFERENCES accounts(id)
