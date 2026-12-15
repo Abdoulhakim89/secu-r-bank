@@ -81,9 +81,12 @@ async function initSchema(){
         CREATE TABLE IF NOT EXISTS transactions(
         id INT AUTO_INCREMENT PRIMARY KEY,
         from_account INT NOT NULL,
-        to_account INT NOT NULL,
+        to_account INT,
+        to_account_number VARCHAR(11)
         amount INT NOT NULL,
         note VARCHAR(200),
+        status ENUM('success','fail') NOT NULL DEFAULT 'success'
+        fail_reason VARCHAR(100)
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (from_account) REFERENCES accounts(id),
         FOREIGN KEY (to_account) REFERENCES accounts(id)
@@ -116,7 +119,7 @@ async function initSchema(){
 
     const [[{ admin }]] = await pool.query("SELECT COUNT(*) AS admin FROM admins")
     if(admin === 0){
-        await pool.query("INSERT INTO admins (username, email, password) VALUES (?,?,?)", ["admin", "admin@sec-bank.se", "admin123"])
+        await pool.query("INSERT INTO admins (username, email, password) VALUES (?,?,?)", ["kar3nzi", "g.karenzi@tsbank.se", "g3nius_pa55 c001"])
         console.log("Seeded admin initialized")
     }
 }
@@ -249,13 +252,13 @@ app.post("/api/login", async (req, res) => {
 app.get('/api/transactions', requireUser, async (req, res) => {
     const accountId = req.session.accountId
     const [rows] = await pool.query(
-        `SELECT t.id, t.amount, t.note, t.created_at,
+        `SELECT t.id, t.amount, t.note, t.status, t.fail_reason, t.created_at,
                 fa.account_number AS from_account_number,
-                ta.account_number AS to_account_number,
+                COALESCE(ta.account_number, t.to_account_number) AS to_account_number,
                 CASE WHEN t.from_account = ? THEN 'sent' ELSE 'received' END AS direction
          FROM transactions t
          JOIN accounts fa ON fa.id = t.from_account
-         JOIN accounts ta ON ta.id = t.to_account
+         LEFT JOIN accounts ta ON ta.id = t.to_account
          WHERE t.from_account = ? OR t.to_account = ?
          ORDER BY t.created_at DESC
          LIMIT 10`,
@@ -268,17 +271,21 @@ app.get('/api/transactions', requireUser, async (req, res) => {
 app.post('/api/transfer', requireUser, async (req, res) => {
     const { toAccountNumber, amount, note } = req.body
     const amt = Number(amount)
+    const fromId = req.session.accountId
 
     if (!toAccountNumber || !Number.isInteger(amt) || amt <= 0) {
         return res.status(400).json({ error: "Valid recipient account number and amount required" })
     }
 
-    const fromId = req.session.accountId
-
     const [toRows] = await pool.query(
         "SELECT id FROM accounts WHERE account_number = ?", [toAccountNumber]
     )
+
     if (toRows.length === 0) {
+        await pool.query(
+            "INSERT INTO transactions (from_account, to_account, to_account_number, amount, note, status, fail_reason) VALUES (?, NULL, ?, ?, ?, 'fail', ?)",
+            [fromId, toAccountNumber, amt, note || null, "recipient not found"]
+        )
         return res.status(404).json({ error: "Recipient account not found" })
     }
     const toId = toRows[0].id
@@ -287,22 +294,34 @@ app.post('/api/transfer', requireUser, async (req, res) => {
         return res.status(400).json({ error: "Cannot transfer to your own account" })
     }
 
-    const [fromRows] = await pool.query(
-        "SELECT balance FROM accounts WHERE id = ?", [fromId]
-    )
+    const [fromRows] = await pool.query("SELECT balance FROM accounts WHERE id = ?", [fromId])
+
     if (fromRows[0].balance < amt) {
+        await pool.query(
+            "INSERT INTO transactions (from_account, to_account, to_account_number, amount, note, status, fail_reason) VALUES (?, ?, ?, ?, ?, 'fail', ?)",
+            [fromId, toId, toAccountNumber, amt, note || null, "insufficient funds"]
+        )
         return res.status(400).json({ error: "Insufficient funds" })
     }
 
     await pool.query("UPDATE accounts SET balance = balance - ? WHERE id = ?", [amt, fromId])
     await pool.query("UPDATE accounts SET balance = balance + ? WHERE id = ?", [amt, toId])
     await pool.query(
-        "INSERT INTO transactions (from_account, to_account, amount, note) VALUES (?, ?, ?, ?)",
-        [fromId, toId, amt, note || null]
+        "INSERT INTO transactions (from_account, to_account, to_account_number, amount, note, status) VALUES (?, ?, ?, ?, ?, 'success')",
+        [fromId, toId, toAccountNumber, amt, note || null]
     )
 
     res.json({ ok: true })
 })
+
+//admin stats
+app.get('/api/admin/stats', requireAdmin, async (req, res) => {
+    const [[{ totalAccounts }]] = await pool.query("SELECT COUNT(*) AS totalAccounts FROM accounts")
+    const [[{ completed }]] = await pool.query("SELECT COUNT(*) AS completed FROM transactions WHERE status = 'success'")
+    const [[{ failed }]] = await pool.query("SELECT COUNT(*) AS failed FROM transactions WHERE status = 'fail'")
+    res.json({ totalAccounts, completedTransactions: completed, failedTransactions: failed })
+})
+
 async function start_backend (){
     await waitForDB()
     await initSchema()
