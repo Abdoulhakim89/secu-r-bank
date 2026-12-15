@@ -160,12 +160,12 @@ app.post('/api/accounts', async (req, res) => {
 //balance check
 app.get('/api/user/balance', requireUser, async (req, res) => {
     const [rows] = await pool.query(`
-        SELECT a.balance a.account_number AS accountNumber, u.username
+        SELECT a.balance, a.account_number AS accountNumber, u.full_name AS fullName
         FROM accounts a
         JOIN users u ON u.id = a.owner_ID
         WHERE a.id = ?
         `, [req.session.accountId])
-    res.json({balance: rows[0].balance})
+    res.json(rows[0])
 })
 
 //logout
