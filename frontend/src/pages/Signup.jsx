@@ -19,33 +19,48 @@ export default function Signup() {
     setResult(data);
   }
 
+  const inputClass = "w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-brand-ink focus:outline-none focus:ring-2 focus:ring-brand-green";
+
   return (
-    <div className="max-w-sm mx-auto mt-12 px-4 font-sans">
-      <h1 className="text-2xl font-bold mb-4">Create account</h1>
-      <form onSubmit={submit} className="flex flex-col gap-3">
-        <input placeholder="username" value={form.username}
-          onChange={(e) => setForm({ ...form, username: e.target.value })}
-          className="border rounded px-3 py-2" />
+    <div className="min-h-screen flex items-center justify-center font-sans bg-gradient-to-br from-brand-mint/40 to-brand-sky/40 p-8">
+      <div className="w-full max-w-sm bg-white rounded-2xl p-8 shadow-sm">
+        <span className="text-lg font-extrabold text-brand-ink block mb-6">Secura Bank</span>
+        <h1 className="text-2xl font-bold text-brand-ink mb-1">Create account</h1>
+        <p className="text-slate-500 text-sm mb-6">Open a new Secura Bank account.</p>
+
+        <form onSubmit={submit} className="flex flex-col gap-3">
+          <input placeholder="username" value={form.username}
+            onChange={(e) => setForm({ ...form, username: e.target.value })}
+            className={inputClass} />
           <input placeholder="full name" value={form.fullName}
             onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-            className="border rounded px-3 py-2" />
+            className={inputClass} />
           <input type="date" value={form.dateOfBirth}
             onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
-            className="border rounded px-3 py-2" />
+            className={inputClass} />
           <input placeholder="national ID (16 digits)" value={form.nationalId}
             onChange={(e) => setForm({ ...form, nationalId: e.target.value })}
             maxLength={16}
-            className="border rounded px-3 py-2" />
-        <input placeholder="password" type="password" value={form.password}
-          onChange={(e) => setForm({ ...form, password: e.target.value })}
-          className="border rounded px-3 py-2" />
-        <button type="submit" className="bg-gray-900 text-white rounded px-4 py-2 hover:bg-gray-700">Create</button>
-      </form>
-      {error && <p className="text-red-600 mt-3">{error}</p>}
-      {result && <p className="mt-3 text-sm text-gray-700">Account created — id {result.accountID}, balance {result.balance}</p>}
-      <div className="flex gap-4 mt-4 text-sm text-gray-500">
-        <Link to="/login" className="underline">Go to login</Link>
-        <Link to="/" className="underline">Back</Link>
+            className={inputClass} />
+          <input placeholder="password" type="password" value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+            className={inputClass} />
+          <button type="submit" className="bg-brand-ink text-white font-semibold rounded-md py-3 hover:bg-slate-800 mt-2">
+            Create
+          </button>
+        </form>
+
+        {error && <p className="text-red-600 text-sm mt-4">{error}</p>}
+        {result && (
+          <p className="mt-4 text-sm text-brand-green-dark font-medium">
+            Account created — number {result.accountNumber}, balance {result.balance}
+          </p>
+        )}
+
+        <div className="flex gap-4 mt-6 text-sm text-slate-500">
+          <Link to="/login" className="underline">Go to login</Link>
+          <Link to="/" className="underline">Back</Link>
+        </div>
       </div>
     </div>
   );

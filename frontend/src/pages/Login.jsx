@@ -32,14 +32,12 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex font-sans">
-      {/* Left panel */}
-      <div className="hidden md:flex md:w-1/2 bg-slate-900 text-white flex-col justify-between p-12 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-800 via-slate-900 to-black opacity-80" />
+      <div className="hidden md:flex md:w-1/2 bg-gradient-to-br from-brand-ink via-slate-900 to-black text-white flex-col justify-between p-12 relative overflow-hidden">
         <div className="relative">
-          <span className="text-xl font-bold">Secura Bank.</span>
+          <span className="text-xl font-extrabold">Secura Bank.</span>
         </div>
         <div className="relative max-w-sm">
-          <h1 className="text-3xl font-bold mb-4">Welcome to Secura Bank.</h1>
+          <h1 className="text-3xl font-extrabold mb-4">Welcome to Secura Bank.</h1>
           <p className="text-slate-300">
             Manage your accounts, send transfers, and keep track of your
             balance — all in one place.
@@ -50,39 +48,38 @@ export default function Login() {
         </div>
       </div>
 
-      {/* Right panel — form */}
-      <div className="flex-1 flex items-center justify-center p-8">
-        <div className="w-full max-w-sm">
+      <div className="flex-1 flex items-center justify-center p-8 bg-gradient-to-br from-brand-mint/40 to-brand-sky/40">
+        <div className="w-full max-w-sm bg-white rounded-2xl p-8 shadow-sm">
           <div className="mb-10">
-            <span className="text-lg font-bold text-slate-900">Secura Bank</span>
+            <span className="text-lg font-extrabold text-brand-ink">Secura Bank</span>
           </div>
 
-          <h2 className="text-2xl font-bold text-slate-900 mb-1">Welcome back</h2>
+          <h2 className="text-2xl font-bold text-brand-ink mb-1">Welcome back</h2>
           <p className="text-slate-500 text-sm mb-8">Please enter your details to sign in.</p>
 
           <form onSubmit={submit} className="space-y-5">
             <div>
-              <label className="block text-sm font-semibold text-slate-800 mb-1">
+              <label className="block text-sm font-semibold text-brand-ink mb-1">
                 Username or email
               </label>
               <input
                 value={form.identifier}
                 onChange={(e) => setForm({ ...form, identifier: e.target.value })}
-                className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-brand-ink focus:outline-none focus:ring-2 focus:ring-brand-green"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-sm font-semibold text-slate-800">Password</label>
-                <a href="#" className="text-sm text-blue-600 hover:underline">Forgot password?</a>
+                <label className="block text-sm font-semibold text-brand-ink">Password</label>
+                <a href="#" className="text-sm text-brand-green-dark hover:underline">Forgot password?</a>
               </div>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3 pr-11 text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3 pr-11 text-brand-ink focus:outline-none focus:ring-2 focus:ring-brand-green"
                 />
                 <button
                   type="button"
@@ -96,7 +93,7 @@ export default function Login() {
 
             <button
               type="submit"
-              className="w-full bg-slate-900 text-white font-semibold rounded-md py-3 hover:bg-slate-700 transition"
+              className="w-full bg-brand-ink text-white font-semibold rounded-md py-3 hover:bg-slate-800 transition"
             >
               Sign In
             </button>
@@ -105,7 +102,7 @@ export default function Login() {
           {error && <p className="text-red-600 text-sm mt-4">{error}</p>}
 
           <p className="text-center text-xs text-slate-400 mt-8">
-            Protected by <span className="font-semibold text-slate-600">Secura Secure Auth</span>
+            Protected by <span className="font-semibold text-brand-gray">Secura Secure Auth</span>
           </p>
 
           <Link to="/" className="block text-center mt-4 text-sm text-slate-500 underline">
