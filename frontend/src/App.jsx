@@ -1,14 +1,12 @@
 import {Routes, Route, Navigate} from 'react-router-dom'
 import { useAuthStore } from './store/useAuthStore';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Dashboard from './pages/Dashboard';
 import Team from './pages/Team';
 import AdminPanel from './pages/AdminPanel';
-
-export default function App() {
 
 function RequireAdmin({ children }) {
   const isAdmin = useAuthStore((s) => s.isAdmin);
@@ -27,7 +25,7 @@ function RequireAdmin({ children }) {
   if (!checked) return null; // or a small loading spinner
   return useAuthStore.getState().isAdmin ? children : <Navigate to="/login" replace />;
 }
-
+export default function App() {
  return(
   <Routes>
     <Route path='/' element={<Home/>} />
