@@ -128,6 +128,10 @@ app.get("/api/health", (req, res) => {
     res.json({status: "ok"})
 })
 
+app.get('/api/admin/me', requireAdmin, (req, res) => {
+    res.json({ ok: true })
+})
+
 //see users (testing)
 app.get('/api/users', requireAdmin, async (req, res) => {
     const [users] = await pool.query('SELECT * FROM users')
