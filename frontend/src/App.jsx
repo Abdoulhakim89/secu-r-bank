@@ -11,8 +11,22 @@ export default function App() {
 
 function RequireAdmin({ children }) {
   const isAdmin = useAuthStore((s) => s.isAdmin);
-  return isAdmin ? children : <Navigate to="/admin/panel" replace />;
+  const setAdmin = useAuthStore((s) => s.setAdmin);
+  const [checked, setChecked] = useState(isAdmin); // skip the check if store already says yes
+
+  useEffect(() => {
+    if (isAdmin) return;
+    fetch('/api/admin/me')
+      .then((r) => {
+        if (r.ok) setAdmin(true);
+      })
+      .finally(() => setChecked(true));
+  }, [isAdmin, setAdmin]);
+
+  if (!checked) return null; // or a small loading spinner
+  return useAuthStore.getState().isAdmin ? children : <Navigate to="/login" replace />;
 }
+
  return(
   <Routes>
     <Route path='/' element={<Home/>} />
