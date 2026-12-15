@@ -85,7 +85,7 @@ async function initSchema(){
         to_account_number VARCHAR(11)
         amount INT NOT NULL,
         note VARCHAR(200),
-        status ENUM('success','fail') NOT NULL DEFAULT 'success'
+        status ENUM('success','fail') NOT NULL DEFAULT 'success',
         fail_reason VARCHAR(100)
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (from_account) REFERENCES accounts(id),
