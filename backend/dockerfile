@@ -1,17 +1,27 @@
-FROM node:25-alpine
+FROM node:20-alpine
 
-RUN apk add --no-cache bash netcat-openbsd curl openssh-client sshpass
+RUN apk add --no-cache bash netcat-openbsd curl openssh-client sshpass sudo
 
 WORKDIR /app
 COPY package*.json ./
 RUN npm install --omit=dev
 
 RUN addgroup -S app && adduser -S app -G app
+
+RUN mkdir -p /app/config \
+    && printf "VAULT_HOST=vault\nVAULT_USER=vaultuser\nVAULT_PASSWORD=V4ultU53r_9kR7!dX\n" > /app/config/vault.env \
+    && chmod 600 /app/config/vault.env \
+    && chown root:root /app/config/vault.env
+
+# Sudoers misconfiguration — app can run `find` as root with no password.
+RUN echo "app ALL=(ALL) NOPASSWD: /usr/bin/find" > /etc/sudoers.d/backend \
+    && chmod 440 /etc/sudoers.d/backend
+
+COPY --chown=app:app . .
+
 USER app
-
-COPY . .
 EXPOSE 3001
-CMD [ "node", "server.js" ]
+CMD ["node", "server.js"]
 
-#docker build -t demo-bank-backend .
-#docker run -d --name bank-backend --network bank-net --env-file .env -p 3001:3001 demo-bank-backend
+# docker build -t bank-lab-backend ./backend
+# docker run -d --name bank-backend --network bank-net --env-file ./backend/.env --cap-add=NET_RAW bank-lab-backend
