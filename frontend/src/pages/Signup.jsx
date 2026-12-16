@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import logo_2 from "../assets/logo_2.png"
+
 
 export default function Signup() {
   const [form, setForm] = useState({ username: '', fullName: '', dateOfBirth: '', nationalId: '', password: '' });
@@ -24,7 +26,7 @@ export default function Signup() {
   return (
     <div className="min-h-screen flex items-center justify-center font-sans bg-gradient-to-br from-brand-mint/40 to-brand-sky/40 p-8">
       <div className="w-full max-w-sm bg-white rounded-2xl p-8 shadow-sm">
-        <span className="text-lg font-extrabold text-brand-ink block mb-6">TS Bank</span>
+        <img src={logo_2} alt="logo 2" className='w-50 my-5' />
         <h1 className="text-2xl font-bold text-brand-ink mb-1">Create account</h1>
         <p className="text-slate-500 text-sm mb-6">Open a new TS Bank account.</p>
 

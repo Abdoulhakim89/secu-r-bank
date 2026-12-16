@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
+import logo_2 from "../assets/logo_2.png"
 
 function initialsFrom(fullName) {
   if (!fullName) return '?';
@@ -40,7 +41,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-gradient-to-br from-brand-mint/30 to-brand-sky/30 font-sans">
       <header className="bg-white border-b border-brand-ink/10">
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-          <span className="font-extrabold text-brand-ink">TS Bank</span>
+          <img src={logo_2} alt="logo-2" className='w-55' />
           <button onClick={logout} className="text-sm text-brand-gray hover:text-brand-ink">
             Log out
           </button>
@@ -64,7 +65,7 @@ export default function Dashboard() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-slate-500 mb-1">Available balance</p>
-              <p className="text-3xl font-extrabold text-brand-ink tracking-tight">
+              <p className="text-3xl font-semibold text-brand-ink tracking-tight">
                 {showBalance ? `$${account?.balance ?? '—'}` : '••••••'}
               </p>
             </div>

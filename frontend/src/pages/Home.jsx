@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom';
+import logo_2 from "../assets/logo_2.png"
 
 export default function Home() {
   return (
     <div className="font-sans text-slate-800">
       <header className="border-b border-brand-ink/10">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <span className="text-lg font-semibold tracking-tight text-brand-ink">TS Bank</span>
+          <div className='flex items-center'>
+            <img src={logo_2} alt="logo" className='w-55'/>
+          </div>
           <nav className="flex items-center gap-6 text-sm font-medium">
             <Link to="/team" className="text-brand-gray hover:text-brand-ink">Team</Link>
             <Link to="/login" className="text-brand-gray hover:text-brand-ink">Login</Link>
@@ -19,7 +22,7 @@ export default function Home() {
       <section className="bg-gradient-to-br from-brand-mint to-brand-sky">
         <div className="max-w-6xl mx-auto px-6 py-24">
           <p className="text-sm font-bold uppercase tracking-wide text-brand-green-dark mb-3 animate-fade-up">
-            TS Bank
+             TS Bank
           </p>
           <h1
             className="text-5xl font-semibold text-brand-ink max-w-2xl mb-4 animate-fade-up"

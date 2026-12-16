@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import ProfileImage from '../assets/pholder.jpg';
+import logo_2 from "../assets/logo_2.png"
 
 const TEAM = [
   { name: 'Alina Kagame', role: 'Chief Executive Officer' },
@@ -17,7 +18,9 @@ export default function Team() {
     <div className="font-sans text-slate-800">
       <header className="border-b border-brand-ink/10">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link to="/" className="text-lg font-extrabold tracking-tight text-brand-ink">TS Bank</Link>
+          <Link to="/" className="text-lg font-extrabold tracking-tight text-brand-ink">
+            <img src={logo_2} alt="logo" className='w-55' />
+          </Link>
           <nav className="flex items-center gap-6 text-sm font-medium">
             <Link to="/login" className="text-brand-gray hover:text-brand-ink">Login</Link>
             <Link to="/signup" className="bg-brand-ink text-white rounded-lg px-4 py-2 hover:bg-slate-800">
