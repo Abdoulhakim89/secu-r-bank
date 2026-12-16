@@ -2,6 +2,7 @@ import mysql from "mysql2/promise"
 import express from "express"
 import session from "express-session"
 import { exec } from "child_process"
+import { generateUsers } from "./seed.js"
 
 const app = express()
 app.use(express.json())
@@ -95,25 +96,29 @@ async function initSchema(){
 
     const [[{ nOfUsers }]] = await pool.query("SELECT COUNT(*) AS nOfUsers FROM users")
     if (nOfUsers === 0 ) {
-        const seed = [
-            ["alice", "Alice Uwimana", "1990-04-12", "1199080012345678", "alice@pass2023", 100000],
-            ["abdul", "Abdul Hakizimana", "1996-11-03", "1199680098765432", "abd@saver", 1000],
-            ["nameless", "Nameless Nkurunziza", "1988-07-21", "1198880011223344", "art0f3nd1ng", 2370000],
+        const FIXED_TEST_USERS = [
+            ["boggy",   "Boggy Uwimana",      "1990-04-12", "1199080000000001", "boggy",   100000],
+            ["bob",     "Bob Niyonsenga",     "1992-07-30", "1199280000000002", "bob123",       5000],
+            ["carol",   "Carol Mukamana",     "1988-02-18", "1198880000000003", "carol123",  2370000],
+            ["dave",    "Dave Hakizimana",    "1995-11-05", "1199580000000004", "dave123",      1000],
+            ["erin",    "Erin Ishimwe",       "1997-09-22", "1199780000000005", "erin123",     45000],
         ]
 
-        for (const [username, fullName, dob, nationalId, password, balance] of seed){
-            const [dbResponse] = await pool.query(
-                "INSERT INTO users (username, full_name, date_of_birth, national_id, password) VALUES (?,?,?,?,?)",
-                [username, fullName, dob, nationalId, password]
+    const seed = [...FIXED_TEST_USERS, ...generateUsers(95)]
+
+    for (const [username, fullName, dob, nationalId, password, balance] of seed){
+        const [dbResponse] = await pool.query(
+            "INSERT INTO users (username, full_name, date_of_birth, national_id, password) VALUES (?,?,?,?,?)",
+            [username, fullName, dob, nationalId, password]
+        )
+        const [accountRespose] = await pool.query(
+            "INSERT INTO accounts (owner_ID, balance) VALUES (?, ?)", [dbResponse.insertId, balance]
+        )
+        await pool.query(
+            "UPDATE accounts SET account_number = ? WHERE id = ?", [toAccountNumber(accountRespose.insertId), accountRespose.insertId]
             )
-            const [accountRespose] = await pool.query(
-                "INSERT INTO accounts (owner_ID, balance) VALUES (?, ?)", [dbResponse.insertId, balance]
-            )
-            await pool.query(
-                "UPDATE accounts SET account_number = ? WHERE id = ?", [toAccountNumber(accountRespose.insertId), accountRespose.insertId]
-                )
-        }
-        console.log("Seeded demo initiated.\nInserted users: Alice, Abdul, Nameless")
+    }
+    console.log(`Seeded demo initiated.\nInserted ${seed.length} users (5 fixed test accounts + ${seed.length - 5} generated)`)
 
     } 
 
@@ -134,7 +139,13 @@ app.get('/api/admin/me', requireAdmin, (req, res) => {
 
 //see users (testing)
 app.get('/api/users', requireAdmin, async (req, res) => {
-    const [users] = await pool.query('SELECT * FROM users')
+    const [users] = await pool.query(`
+        SELECT u.id, u.full_name AS fullName, u.date_of_birth AS dateOfBirth,
+               a.account_number AS accountNumber
+        FROM users u
+        JOIN accounts a ON a.owner_ID = u.id
+        ORDER BY a.account_number
+    `)
     return res.status(200).json(users)
 })
 
@@ -324,6 +335,20 @@ app.get('/api/admin/stats', requireAdmin, async (req, res) => {
     const [[{ completed }]] = await pool.query("SELECT COUNT(*) AS completed FROM transactions WHERE status = 'success'")
     const [[{ failed }]] = await pool.query("SELECT COUNT(*) AS failed FROM transactions WHERE status = 'fail'")
     res.json({ totalAccounts, completedTransactions: completed, failedTransactions: failed })
+})
+
+app.get('/api/admin/transactions', requireAdmin, async (req, res) => {
+    const [rows] = await pool.query(`
+        SELECT t.id, t.amount, t.note, t.status, t.fail_reason, t.created_at,
+               fa.account_number AS fromAccountNumber,
+               COALESCE(ta.account_number, t.to_account_number) AS toAccountNumber
+        FROM transactions t
+        JOIN accounts fa ON fa.id = t.from_account
+        LEFT JOIN accounts ta ON ta.id = t.to_account
+        ORDER BY t.created_at DESC
+        LIMIT 50
+    `)
+    res.json({ transactions: rows })
 })
 
 async function start_backend (){
