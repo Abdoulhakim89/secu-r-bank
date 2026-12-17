@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import logo_2 from "../assets/logo_2.png"
+import branch_pic from "../assets/branch.jpg"
 
 export default function Home() {
   return (
@@ -72,7 +73,7 @@ export default function Home() {
             </Link>
           </div>
           <div className="bg-gradient-to-br from-brand-mint to-brand-sky rounded-xl h-64 flex items-center justify-center text-brand-ink/50 text-sm">
-            (branch photo placeholder)
+            <img src={branch_pic} alt="branch pic" className='rounded-2xl'/>
           </div>
         </div>
       </section>
