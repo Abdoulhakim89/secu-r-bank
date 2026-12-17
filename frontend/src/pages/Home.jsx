@@ -34,7 +34,7 @@ export default function Home() {
             className="text-lg text-slate-700 max-w-xl mb-8 animate-fade-up"
             style={{ animationDelay: '0.2s' }}
           >
-            TS Bank offers simple, reliable accounts for everyday life — open an
+            TS Bank offers simple, reliable accounts for everyday life. Open an
             account in minutes and manage your money with confidence.
           </p>
           <div className="flex gap-3 animate-fade-up" style={{ animationDelay: '0.3s' }}>
@@ -59,7 +59,7 @@ export default function Home() {
           <div>
             <h2 className="text-2xl font-bold text-brand-ink mb-4">Who we are</h2>
             <p className="text-slate-600 mb-4">
-              TS Bank was founded to make everyday banking straightforward —
+              TS Bank was founded to make everyday banking straightforward,
               clear accounts, fast transfers, and a team that actually answers
               the phone.
             </p>

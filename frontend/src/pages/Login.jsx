@@ -43,7 +43,7 @@ export default function Login() {
         <h1 className="text-3xl mb-4">Welcome to <span className='font-bold'>TS</span> Bank.</h1>
         <p className="text-slate-300">
           Manage your accounts, send transfers, and keep track of your
-          balance — all in one place.
+          balance; all in one place.
         </p>
       </div>
       <div className="relative text-xs text-slate-500">
