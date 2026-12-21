@@ -34,7 +34,7 @@ export default function Team() {
         <div className="max-w-6xl mx-auto px-6 py-16">
           <h1 className="text-3xl font-extrabold text-brand-ink mb-2">Our team</h1>
           <p className="text-slate-700 max-w-xl mb-12">
-            The people behind TS Bank — product, operations, and the engineers
+            The people behind Secu-r Bank — product, operations, and the engineers
             who keep everything running.
           </p>
 
@@ -60,8 +60,8 @@ export default function Team() {
 
       <footer className="bg-brand-ink text-slate-300 py-10">
         <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between gap-4 text-sm">
-          <span>© 2026 TS Bank. A fictional institution for demonstration purposes only.</span>
-          <span>Questions about our systems? Reach IT at <span className="text-white">it-support@tsbank.se</span></span>
+          <span>© 2026 Secu-r Bank. A fictional institution for demonstration purposes only.</span>
+          <span>Questions about our systems? Reach IT at <span className="text-white">it-support@securbank.se</span></span>
         </div>
       </footer>
     </div>

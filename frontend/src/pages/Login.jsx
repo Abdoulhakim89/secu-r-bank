@@ -36,7 +36,7 @@ export default function Login() {
   <div className="min-h-screen flex font-sans">
     <div className="hidden md:flex md:w-4/9 bg-gradient-to-br from-brand-ink via-slate-900 to-black text-white flex-col justify-between p-10 relative overflow-hidden animate-slide-in-left">
       <div className="relative">
-        <span className="text-xl"><span className='font-bold'>TS</span> Bank.</span>
+        <span className="text-xl"><span className='font-bold'>Secu-r</span> Bank.</span>
       </div>
       <div className="relative max-w-sm">
         <img src={logo_1} alt='logo 1' className='mb-5'/>
@@ -47,7 +47,7 @@ export default function Login() {
         </p>
       </div>
       <div className="relative text-xs text-slate-500">
-        © 2026 TS Bank. All rights reserved.
+        © 2026 Secu-r Bank. All rights reserved.
       </div>
     </div>
 

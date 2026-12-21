@@ -124,7 +124,7 @@ async function initSchema(){
 
     const [[{ admin }]] = await pool.query("SELECT COUNT(*) AS admin FROM admins")
     if(admin === 0){
-        await pool.query("INSERT INTO admins (username, email, password) VALUES (?,?,?)", ["kar3nzi", "g.karenzi@tsbank.se", "g3nius_pa55 c001"])
+        await pool.query("INSERT INTO admins (username, email, password) VALUES (?,?,?)", ["kar3nzi", "g.karenzi@securbank.se", "g3nius_pa55 c001"])
         console.log("Seeded admin initialized")
     }
 }

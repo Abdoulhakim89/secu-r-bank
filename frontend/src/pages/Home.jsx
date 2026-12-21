@@ -23,7 +23,7 @@ export default function Home() {
       <section className="bg-gradient-to-br from-brand-mint to-brand-sky">
         <div className="max-w-6xl mx-auto px-6 py-24">
           <p className="text-sm font-bold uppercase tracking-wide text-brand-green-dark mb-3 animate-fade-up">
-             TS Bank
+             Secu-r Bank
           </p>
           <h1
             className="text-5xl font-semibold text-brand-ink max-w-2xl mb-4 animate-fade-up"
@@ -35,7 +35,7 @@ export default function Home() {
             className="text-lg text-slate-700 max-w-xl mb-8 animate-fade-up"
             style={{ animationDelay: '0.2s' }}
           >
-            TS Bank offers simple, reliable accounts for everyday life. Open an
+            Secu-r Bank offers simple, reliable accounts for everyday life. Open an
             account in minutes and manage your money with confidence.
           </p>
           <div className="flex gap-3 animate-fade-up" style={{ animationDelay: '0.3s' }}>
@@ -60,7 +60,7 @@ export default function Home() {
           <div>
             <h2 className="text-2xl font-bold text-brand-ink mb-4">Who we are</h2>
             <p className="text-slate-600 mb-4">
-              TS Bank was founded to make everyday banking straightforward,
+              Secu-r Bank was founded to make everyday banking straightforward,
               clear accounts, fast transfers, and a team that actually answers
               the phone.
             </p>
@@ -84,7 +84,7 @@ export default function Home() {
           {[
             { title: 'Everyday accounts', desc: 'No-fee checking accounts with instant transfers between members.' },
             { title: 'Savings', desc: 'Set money aside and track your balance anytime, anywhere.' },
-            { title: 'Transfers', desc: 'Send funds to any TS Bank account using just their account number.' },
+            { title: 'Transfers', desc: 'Send funds to any Secu-r Bank account using just their account number.' },
           ].map((s) => (
             <div
               key={s.title}
@@ -103,16 +103,16 @@ export default function Home() {
       <footer className="bg-brand-ink text-slate-300 py-12">
         <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between gap-6">
           <div>
-            <p className="text-white font-semibold mb-1">TS Bank</p>
+            <p className="text-white font-semibold mb-1">Secu-r Bank</p>
             <p className="text-sm">Please contact us for any inquiries.</p>
           </div>
           <div className="text-sm">
             <p className="text-white font-medium mb-1">General inquiries</p>
-            <p>info@tsbank.se</p>
+            <p>info@securbank.se</p>
           </div>
         </div>
         <div className="max-w-6xl mx-auto px-6 mt-8 pt-6 border-t border-slate-700 text-xs text-slate-500">
-          © 2026 TS Bank. A fictional institution for demonstration purposes only.
+          © 2026 Secu-r Bank. A fictional institution for demonstration purposes only.
         </div>
       </footer>
     </div>

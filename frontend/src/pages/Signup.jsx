@@ -60,7 +60,7 @@ export default function Signup() {
         ) : (
           <>
             <h1 className="text-2xl font-bold text-brand-ink mb-1">Create account</h1>
-            <p className="text-slate-500 text-sm mb-6">Open a new TS Bank account.</p>
+            <p className="text-slate-500 text-sm mb-6">Open a new Secu-r Bank account.</p>
 
             <form onSubmit={submit} className="flex flex-col gap-3">
               <input placeholder="username" value={form.username}
