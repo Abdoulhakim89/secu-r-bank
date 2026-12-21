@@ -40,7 +40,7 @@ export default function Login() {
       </div>
       <div className="relative max-w-sm">
         <img src={logo_1} alt='logo 1' className='mb-5'/>
-        <h1 className="text-3xl mb-4">Welcome to <span className='font-bold'>TS</span> Bank.</h1>
+        <h1 className="text-3xl mb-4">Welcome to <span className='font-bold'>Secu-r</span> Bank.</h1>
         <p className="text-slate-300">
           Manage your accounts, send transfers, and keep track of your
           balance; all in one place.

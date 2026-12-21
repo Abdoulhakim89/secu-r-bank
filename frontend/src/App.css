@@ -4,12 +4,18 @@
 @theme {
   --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand-mint: #a7f3d0;
-  --color-brand-sky: #7dd3fc;
-  --color-brand-green: #2dd4bf;
-  --color-brand-green-dark: #0d9488;
-  --color-brand-ink: #0f172a;
-  --color-brand-gray: #475569;
+  --color-brand-navy: #0B2D6B;       /* primary — trust & security */
+  --color-brand-gold: #D4AF37;       /* accent — excellence & trust */
+  --color-brand-deep-blue: #003399;  /* secondary — stability */
+  --color-brand-white: #FFFFFF;
+  --color-brand-gray: #E6E6E6;       /* borders / supporting elements, NOT body text */
+  --color-brand-text: #475569;       /* body text gray — E6E6E6 is too light to read as text */
+  --color-brand-mint: #EAF0FB;
+  --color-brand-sky: #FDF3DC;
+
+  --color-brand-ink: #0B2D6B;        /* alias so earlier brand-ink usages map onto navy */
+  --color-brand-green: #D4AF37;      /* alias so earlier brand-green/accent usages map onto gold */
+  --color-brand-green-dark: #003399; /* alias so brand-green-dark maps onto deep blue */
 
   --animate-fade-up: fade-up 0.6s ease-out both;
   --animate-fade-in: fade-in 0.6s ease-out both;
